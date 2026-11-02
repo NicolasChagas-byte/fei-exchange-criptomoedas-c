@@ -3,7 +3,7 @@
 Projeto da disciplina CCP230 (Desenvolvimento de Algoritmos) do Centro Universitário FEI.
 Simulador de uma exchange de criptomoedas (Bitcoin, Ethereum e Ripple) em linguagem C, executado pelo console, com todos os dados salvos em arquivos de texto.
 
-**Autor:** [seu nome completo]
+**Autor:** Nicolas Chagas Pereira
 
 ## Como compilar e executar
 
