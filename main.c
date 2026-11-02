@@ -35,7 +35,7 @@ int carregar_investidores(Investidor lista[]) // Lê o arquivo para o vetor e de
 
     // Esse while roda a quantidade total de investidores no arquivo
     // O fscanf em %11[^;] lê até 11 caracteres, parando no primeiro ; O [^;] significa “qualquer caractere exceto ;”
-    // No final o == 8 resolve o problema de ter os sete campos tudo certos para poder imprimir, se tiver menos devolve menos de 8 e o loop acaba
+    // No final o == 8 resolve o problema de ter os oito campos tudo certos para poder imprimir, se tiver menos devolve menos de 8 e o loop acaba
     int total = 0;
     while(total < NUM_MAX_INVESTIDOR &&
             fscanf(f, " %11[^;];%49[^;];%99[^;];%6[^;];%lf;%lf;%lf;%lf",
@@ -62,20 +62,104 @@ void salvar_investidores(Investidor lista[], int total) // Reescreve o arquivo i
 
     fclose(f);
 }
+void limpar_buffer() // Descarta o que sobrou no teclado depois de um scanf (evita ler lixo na proxima entrada)
+{
+    int c;
+
+    // getchar() le um caractere por vez; o laco para quando chega no Enter ('\n') ou no fim da entrada (EOF)
+    while((c = getchar()) != '\n' && c != EOF);
+}
+int fazer_login(Investidor lista[], int total) // Pede CPF e senha (ate 3 tentativas) e Devolve a posicao do investidor no vetor se acertar, ou -1 quando atingir 3 tentativas
+{
+    // Vetores maiores que o CPF e a senha de proposito: se alguem digitar mais digitos que o permitido,
+    // o texto fica inteiro e o strcmp nao encontra ninguem, em vez de cortar o excesso e aceitar o login
+    char cpf[12];
+    char senha[7];
+
+    for (int tentativa = 1; tentativa <= 3; tentativa++)
+    {
+        printf("CPF (somente numero): \n");
+        scanf("%11s", cpf); // %11s le no maximo 11 caracteres, para nao estourar o vetor
+        limpar_buffer(); // tira o Enter que ficou no teclado
+
+        printf("Senha (6 digitos): \n");
+        scanf("%6s", senha);
+        limpar_buffer();
+
+        // Um for para percorrer todos os investidores, tentando achar o CPF e senha exata
+        for (int i = 0; i < total; i++)
+        {
+            // O compare string (strcmp) devolve 0 quando os dois campos estao iguais
+            if (strcmp(lista[i].cpf, cpf) == 0 && strcmp(lista[i].senha, senha) == 0)
+            {
+                return i; // devolve a posicao do investidor
+            }
+        }
+        printf("CPF ou senha incorreto. Tentativa %d de 3.\n\n", tentativa);
+    }
+    return -1; // feito para as 3 tentativas maximas para fazer login
+}
+void exibir_menu()
+{
+    printf("\n====== MENU ======\n");
+    printf("1. Consultar Saldo\n");
+    printf("2. Consultar Extrato\n");
+    printf("3. Depositar\n");
+    printf("4. Sacar\n");
+    printf("5. Comprar criptomoedas\n");
+    printf("6. Vender criptomoedas\n");
+    printf("7. Atualizar Cotacao\n");
+    printf("8. Sair\n");
+    printf("Opcao: ");
+}
 
 int main()
 {
     Investidor investidores[NUM_MAX_INVESTIDOR];
     int total = carregar_investidores(investidores);
 
-    printf("Investidores carregados: %d\n", total);
-    for (int i = 0; i < total; i++){
-        printf("%s | %s\nR$: %.2f\nBTC: %.8f\nETH: %.8f\nXRP: %.8f\n",
-                investidores[i].cpf, investidores[i].nome,
-                investidores[i].reais, investidores[i].bitcoin,
-                investidores[i].ethereum, investidores[i].ripple);
+    // Nenhum investidor no arquivo o programa encerra
+    if (total == 0)
+    {
+        printf("Nenhum investidor carregado. Encerrado.\n");
+        return 1; // Indica que terminou com algum erro
     }
 
-    salvar_investidores(investidores, total);
+    int logado = fazer_login(investidores, total);
+    if (logado == -1)
+    {
+        printf("Acesso Bloqueado apos 3 tentativas.\n");
+        return 0;
+    }
+
+    printf("\nBem-vindo, %s!\n", investidores[logado].nome);
+
+    int opcao = 0;\
+
+    // O do-while faz o menu aparecer pelo uma vez e repete ate escolher um dos 8 campos
+    do {
+        exibir_menu();
+
+        // O scanf devolve 1 se leu um numero, se digitou uma letra 0
+        if (scanf("%d", &opcao) != 1) 
+        {
+            opcao = 0;
+        }
+        limpar_buffer();
+
+        switch (opcao)
+        {
+            case 1: printf("Consultar saldo - em construcao\n"); break;
+            case 2: printf("Consultar extrato - em construcao\n"); break;
+            case 3: printf("Depositar - em construcao\n"); break;
+            case 4: printf("Sacar - em construcao\n"); break;
+            case 5: printf("Comprar criptomoedas - em construcao\n"); break;
+            case 6: printf("Vender criptomoedas - em construcao\n"); break;
+            case 7: printf("Atualizar cotacao - em construcao\n"); break;
+            case 8: printf("Saindo...\n"); break;
+            default: printf("Opcao invalida.\n");
+        }
+    } while (opcao != 8);
+
     return 0;
 }
