@@ -73,17 +73,17 @@ int fazer_login(Investidor lista[], int total) // Pede CPF e senha (ate 3 tentat
 {
     // Vetores maiores que o CPF e a senha de proposito: se alguem digitar mais digitos que o permitido,
     // o texto fica inteiro e o strcmp nao encontra ninguem, em vez de cortar o excesso e aceitar o login
-    char cpf[12];
-    char senha[7];
+    char cpf[50];
+    char senha[50];
 
     for (int tentativa = 1; tentativa <= 3; tentativa++)
     {
         printf("CPF (somente numero): \n");
-        scanf("%11s", cpf); // %11s le no maximo 11 caracteres, para nao estourar o vetor
+        scanf("%49s", cpf); // %49s le no maximo 49 caracteres, para nao estourar o vetor
         limpar_buffer(); // tira o Enter que ficou no teclado
 
         printf("Senha (6 digitos): \n");
-        scanf("%6s", senha);
+        scanf("%49s", senha);
         limpar_buffer();
 
         // Um for para percorrer todos os investidores, tentando achar o CPF e senha exata
@@ -134,13 +134,13 @@ int main()
 
     printf("\nBem-vindo, %s!\n", investidores[logado].nome);
 
-    int opcao = 0;\
+    int opcao = 0;
 
-    // O do-while faz o menu aparecer pelo uma vez e repete ate escolher um dos 8 campos
+    // O do-while faz o menu aparecer pelo menos uma vez e repete ate escolher um dos 8 campos
     do {
         exibir_menu();
 
-        // O scanf devolve 1 se leu um numero, se digitou uma letra 0
+        // O scanf devolve 1 se leu um numero, se digitou uma letra, devolve 0
         if (scanf("%d", &opcao) != 1) 
         {
             opcao = 0;
