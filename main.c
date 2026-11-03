@@ -112,6 +112,31 @@ void exibir_menu()
     printf("8. Sair\n");
     printf("Opcao: ");
 }
+int confirmar_senha(Investidor inv) // Pede senha de novo e confere se é a mesma do investidor logado, devolvendo 1 se entrou e 0 se errou
+{
+    char senha[50];
+
+    printf("Senha (6 digitos): \n");
+    scanf("%49s", senha);
+    limpar_buffer();
+
+    return strcmp(inv.senha, senha) == 0;
+}
+void consultar_saldo(Investidor inv)
+{
+    if (!confirmar_senha(inv))
+    {
+        printf("Senha Incorreta.\n");
+        return;
+    }
+
+    printf("\nNome: %s\n", inv.nome);
+    printf("CPF: %.3s.%.3s.%.3s-%.2s\n", inv.cpf, inv.cpf + 3, inv.cpf + 6, inv.cpf + 9); // CPF sai no formato certo no final 123.456.789-00
+    printf("Reais: %.2f\n", inv.reais);
+    printf("Bitcoin: %.8f\n", inv.bitcoin);
+    printf("Ethereum: %.8f\n", inv.ethereum);
+    printf("Ripple: %.8f\n", inv.ripple);
+}
 
 int main()
 {
@@ -149,7 +174,7 @@ int main()
 
         switch (opcao)
         {
-            case 1: printf("Consultar saldo - em construcao\n"); break;
+            case 1: consultar_saldo(investidores[logado]); break;
             case 2: printf("Consultar extrato - em construcao\n"); break;
             case 3: printf("Depositar - em construcao\n"); break;
             case 4: printf("Sacar - em construcao\n"); break;
