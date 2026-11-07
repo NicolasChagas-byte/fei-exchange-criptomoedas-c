@@ -305,6 +305,65 @@ void atualizar_cotacao(Cotacoes *c)
     printf("\nCotacoes atualizadas:\n");
     mostrar_cotacoes(*c);
 }
+void comprar(Investidor lista[], int total, int logado, Cotacoes c) // Compra de uma criptomoeda com reais, e a taxa eh cobrada por cima do valor investido
+{
+    if (!confirmar_senha(lista[logado]))
+    {
+        printf("Senha Incorreta.\n");
+        return;
+    }
+
+    printf("\nCotacoes atuais:\n");
+    mostrar_cotacoes(c);
+
+    printf("\n1. Bitcoin\n2. Ethereum\n3. Ripple\nMoeda: ");
+    int escolha;
+    if (scanf("%d", &escolha) != 1)
+    {
+        escolha = 0;
+    }
+    limpar_buffer();
+
+    double taxa, cotacao;
+    double *saldo_moeda; // aponta para o saldo da moeda escolhida dentro do investidor logado
+    char sigla[10];
+
+    switch (escolha) // define a taxa, cotacao, saldo e sigl de acordo com a moeda escolhida
+    {
+        case 1: taxa = COMPRA_BITCOIN; cotacao = c.bitcoin; saldo_moeda = &lista[logado].bitcoin; strcpy(sigla, "BITCOIN"); break;
+        case 2: taxa = COMPRA_ETHEREUM; cotacao = c.ethereum; saldo_moeda = &lista[logado].ethereum; strcpy(sigla, "ETHEREUM"); break;
+        case 3: taxa = COMPRA_RIPPLE; cotacao = c.ripple; saldo_moeda = &lista[logado].ripple; strcpy(sigla, "RIPPLE"); break;
+        default:
+            printf("Moeda invalida.\n");
+            return;
+    }
+
+    double valor;
+    printf("Valor a investir: R$ ");
+    if (!ler_valor(&valor) || valor <= 0)
+    {
+        printf("Valor Invalido.\n");
+        return;
+    }
+
+    double custo_total = valor * (1 + taxa); // valor investido + taxa
+
+    if (custo_total > lista[logado].reais)
+    {
+        printf("Saldo insuficiente. Voce precisa de R$ %.2f (valor + taxa).\n", custo_total);
+        return;
+    }
+
+    lista[logado].reais -= custo_total;
+    *saldo_moeda += valor / cotacao;
+
+    salvar_investidores(lista, total);
+    registrar_extrato(lista[logado], '+', valor, sigla, cotacao, taxa);
+
+    printf("\nCompra realizada!\n");
+    printf("Taxa cobrada: R$ %.2f\n", valor * taxa);
+    mostrar_saldo(lista[logado]);
+}
 
 int main()
 {
@@ -355,7 +414,7 @@ int main()
             case 2: consultar_extrato(investidores[logado]); break;
             case 3: depositar(investidores, total, logado); break;
             case 4: sacar(investidores, total, logado); break;
-            case 5: printf("Comprar criptomoedas - em construcao\n"); break;
+            case 5: comprar(investidores, total, logado, cotacoes); break;
             case 6: printf("Vender criptomoedas - em construcao\n"); break;
             case 7: atualizar_cotacao(&cotacoes); break;
             case 8: printf("Saindo...\n"); break;
