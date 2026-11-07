@@ -191,7 +191,7 @@ void sacar(Investidor lista[], int total, int logado) // Tira o valor em reais d
     printf("Valor do saque: R$ ");
     if (!ler_valor(&valor) || valor <= 0)
     {
-        printf("Valor Ivalido.\n");
+        printf("Valor Invalido.\n");
         return;
     }
     
@@ -207,6 +207,52 @@ void sacar(Investidor lista[], int total, int logado) // Tira o valor em reais d
 
     printf("\nSaque realizado!\n");
     mostrar_saldo(lista[logado]);
+}
+void consultar_extrato(Investidor inv) // Pede a senha e mostra so as operacoes do investidor logado, lendo o extrato.txt por linha
+{
+    if (!confirmar_senha(inv))
+    {
+        printf("Senha Incorreta.\n");
+        return;
+    }
+
+    FILE *f = fopen("extrato.txt", "r");
+    if (f == NULL) // arquivo so existe depois da primeira operacao
+    {
+        printf("Nenhuma operacao registrada ainda.\n");
+        return;
+    }
+
+    printf("\nNome: %s\n", inv.nome);
+    printf("CPF: %.3s.%.3s.%.3s-%.2s\n", inv.cpf, inv.cpf + 3, inv.cpf + 6, inv.cpf + 9);
+
+    char linha[300];
+    int encontrou = 0; // vira 1 se achar pelo menos uma operacao do investidor
+
+    while (fgets(linha, sizeof(linha), f) != NULL) // fgets le uma linha inteira por vez e devolve NULL quando o arquivo acaba
+    {
+        char cpf[12], data[11], hora[6], sinal, moeda[10];
+        double valor, cotacao, taxa, reais, bitcoin, ethereum, ripple;
+
+        // sscanf funciona como o fscanf, mas le de um texto (a linha) em vez de um arquivo
+        int lidos = sscanf(linha, "%11[^;];%10[^;];%5[^;];%c;%lf;%9[^;];%lf;%lf;%lf;%lf;%lf;%lf",
+                            cpf, data, hora, &sinal, &valor, moeda, &cotacao, &taxa,
+                            &reais, &bitcoin, &ethereum, &ripple);
+        
+        if (lidos == 12 && strcmp(cpf, inv.cpf) == 0)
+        {
+            printf("%s %s %c %.2f %s CT: %.2f TX: %.2f\nREAL: %.2f\nBITCOIN: %.8f\nETHEREUM: %.8f\nRIPPLE: %.8f\n",
+                    data, hora, sinal, valor, moeda, cotacao, taxa, reais, bitcoin, ethereum, ripple);
+            encontrou = 1;
+        }
+    }
+
+    if (!encontrou)
+    {
+        printf("Nenhuma operacao registrada.\n");
+    }
+
+    fclose(f);
 }
 
 int main()
@@ -246,7 +292,7 @@ int main()
         switch (opcao)
         {
             case 1: consultar_saldo(investidores[logado]); break;
-            case 2: printf("Consultar extrato - em construcao\n"); break;
+            case 2: consultar_extrato(investidores[logado]); break;
             case 3: depositar(investidores, total, logado); break;
             case 4: sacar(investidores, total, logado); break;
             case 5: printf("Comprar criptomoedas - em construcao\n"); break;
