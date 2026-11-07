@@ -122,6 +122,13 @@ int confirmar_senha(Investidor inv) // Pede senha de novo e confere se é a mesm
 
     return strcmp(inv.senha, senha) == 0;
 }
+void mostrar_saldo(Investidor inv) // Mostra o saldo das quatro moedas
+{
+    printf("Reais: %.2f\n", inv.reais);
+    printf("Bitcoin: %.8f\n", inv.bitcoin);
+    printf("Ethereum: %.8f\n", inv.ethereum);
+    printf("Ripple: %.8f\n", inv.ripple);
+}
 void consultar_saldo(Investidor inv)
 {
     if (!confirmar_senha(inv))
@@ -132,10 +139,74 @@ void consultar_saldo(Investidor inv)
 
     printf("\nNome: %s\n", inv.nome);
     printf("CPF: %.3s.%.3s.%.3s-%.2s\n", inv.cpf, inv.cpf + 3, inv.cpf + 6, inv.cpf + 9); // CPF sai no formato certo no final 123.456.789-00
-    printf("Reais: %.2f\n", inv.reais);
-    printf("Bitcoin: %.8f\n", inv.bitcoin);
-    printf("Ethereum: %.8f\n", inv.ethereum);
-    printf("Ripple: %.8f\n", inv.ripple);
+    mostrar_saldo(inv);
+}
+int ler_valor(double *valor) // Ler o valor numerico e guarda no ponteiro *valor, e devolve 1 se digitou certo e 0 se digitou outra coisa
+{
+    int ok = scanf("%lf", valor);
+    limpar_buffer();
+    return ok == 1;
+}
+void registrar_extrato(Investidor inv, char sinal, double valor, char moeda[], double cotacao, double taxa) // Acrescenta uma linha no fim do extrato.txt com a operacao e os saldos DEPOIS dela
+{
+    FILE *f = fopen("extrato.txt", "a"); // append, escreve no fim sem apagar o que ja existe
+    if (f == NULL)
+    {
+        printf("Erro: nao foi possivel gravar extrato.txt\n");
+        return;
+    }
+
+    time_t agora = time(NULL); // segundos desde 1970
+    struct tm *t = localtime(&agora); // quebra o tempo em dia, mes, ano, hora, minutos
+
+    fprintf(f, "%s;%02d-%02d-%04d;%02d:%02d;%c;%.2f;%s;%.2f;%.2f;%.2f;%.8f;%.8f;%.8f\n",
+            inv.cpf, t->tm_mday, t->tm_mon + 1, t->tm_year + 1900, t->tm_hour, t->tm_min,
+            sinal, valor, moeda, cotacao, taxa,
+            inv.reais, inv.bitcoin, inv.ethereum, inv.ripple);
+
+    fclose(f);
+}
+void depositar(Investidor lista[], int total, int logado) // soma um valor em reais ao saldo do investidor logado
+{
+    double valor;
+
+    printf("Valor do deposito: R$ ");
+    if (!ler_valor(&valor) || valor <= 0)
+    {
+        printf("Valor Invalido.\n");
+        return;
+    }
+
+    lista[logado].reais += valor;
+    salvar_investidores(lista, total); // grava o novo saldo no arquivo
+    registrar_extrato(lista[logado], '+', valor, "REAL", 0.0, 0.0);
+
+    printf("\nDeposito realizado!\n");
+    mostrar_saldo(lista[logado]);
+}
+void sacar(Investidor lista[], int total, int logado) // Tira o valor em reais do saldo, nao podendo ficar negativo
+{
+    double valor;
+
+    printf("Valor do saque: R$ ");
+    if (!ler_valor(&valor) || valor <= 0)
+    {
+        printf("Valor Ivalido.\n");
+        return;
+    }
+    
+    if (valor > lista[logado].reais)
+    {
+        printf("Saldo insuficiente.\n");
+        return;
+    }
+
+    lista[logado].reais -= valor;
+    salvar_investidores(lista, total);
+    registrar_extrato(lista[logado], '-', valor, "REAL", 0.0, 0.0);
+
+    printf("\nSaque realizado!\n");
+    mostrar_saldo(lista[logado]);
 }
 
 int main()
@@ -176,8 +247,8 @@ int main()
         {
             case 1: consultar_saldo(investidores[logado]); break;
             case 2: printf("Consultar extrato - em construcao\n"); break;
-            case 3: printf("Depositar - em construcao\n"); break;
-            case 4: printf("Sacar - em construcao\n"); break;
+            case 3: depositar(investidores, total, logado); break;
+            case 4: sacar(investidores, total, logado); break;
             case 5: printf("Comprar criptomoedas - em construcao\n"); break;
             case 6: printf("Vender criptomoedas - em construcao\n"); break;
             case 7: printf("Atualizar cotacao - em construcao\n"); break;
