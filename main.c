@@ -22,6 +22,9 @@ typedef struct{
     char senha[7]; // 6 digitos mais o '\0', por isso 7 posicoes
     double reais, bitcoin, ethereum, ripple;
 }Investidor;
+typedef struct{
+    double bitcoin, ethereum, ripple;
+}Cotacoes;
 
 int carregar_investidores(Investidor lista[]) // Lê o arquivo para o vetor e devolve quantos investidores foram lidos
 {
@@ -254,6 +257,54 @@ void consultar_extrato(Investidor inv) // Pede a senha e mostra so as operacoes 
 
     fclose(f);
 }
+int carregar_cotacoes(Cotacoes *c) // Le a linha do cotacoes.txt e guarda em *c, devolve 1 se leu os tres valores e 0 se deu erro
+{
+    FILE *f = fopen("cotacoes.txt", "r");
+    if (f == NULL)
+    {
+        printf("Erro: nao foi possivel abrir cotacoes.txt\n");
+        return 0;
+    }
+    
+    int lidos = fscanf(f, "%lf;%lf;%lf", &c->bitcoin, &c->ethereum, &c->ripple);
+    fclose(f);
+
+    return lidos == 3;
+}
+void salvar_cotacoes(Cotacoes c) // Reescreve o cotacoes.txt com os valores atuais
+{
+    FILE *f = fopen("cotacoes.txt", "w");
+    if (f == NULL)
+    {
+        printf("Erro: nao foi possivel gravar as cotacoes.txt\n");
+        return;
+    }
+
+    fprintf(f, "%.2f;%.2f;%.2f\n", c.bitcoin, c.ethereum, c.ripple);
+    fclose(f);
+}
+void mostrar_cotacoes(Cotacoes c)
+{
+    printf("Bitcoin: R$ %.2f\n", c.bitcoin);
+    printf("Ethereum: R$ %.2f\n", c.ethereum);
+    printf("Ripple: R$ %.2f\n", c.ripple);
+}
+double variar(double valor)
+{
+    double fator = 0.95 + (rand() % 1001) / 10000.0;
+    return valor * fator;
+}
+void atualizar_cotacao(Cotacoes *c)
+{
+    c->bitcoin = variar(c->bitcoin);
+    c->ethereum = variar(c->ethereum);
+    c->ripple = variar(c->ripple);
+
+    salvar_cotacoes(*c);
+
+    printf("\nCotacoes atualizadas:\n");
+    mostrar_cotacoes(*c);
+}
 
 int main()
 {
@@ -265,6 +316,15 @@ int main()
     {
         printf("Nenhum investidor carregado. Encerrado.\n");
         return 1; // Indica que terminou com algum erro
+    }
+
+    srand(time(NULL)); // alimenta o gerador aleatorio com a hora atual
+
+    Cotacoes cotacoes;
+    if (!carregar_cotacoes(&cotacoes))
+    {
+        printf("Nao foi possivel carregar as cotacoes. Encerrado.\n");
+        return 1;
     }
 
     int logado = fazer_login(investidores, total);
@@ -297,7 +357,7 @@ int main()
             case 4: sacar(investidores, total, logado); break;
             case 5: printf("Comprar criptomoedas - em construcao\n"); break;
             case 6: printf("Vender criptomoedas - em construcao\n"); break;
-            case 7: printf("Atualizar cotacao - em construcao\n"); break;
+            case 7: atualizar_cotacao(&cotacoes); break;
             case 8: printf("Saindo...\n"); break;
             default: printf("Opcao invalida.\n");
         }
