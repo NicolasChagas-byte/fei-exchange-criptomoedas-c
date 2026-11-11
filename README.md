@@ -7,12 +7,24 @@ Simulador de uma exchange de criptomoedas (Bitcoin, Ethereum e Ripple) em lingua
 
 ## Como compilar e executar
 
+### Dev-C++ (ambiente da disciplina)
+
+1. Abra o `main.c` (File > Open).
+2. Compile com **F9**. O Compile Log deve mostrar 0 erros.
+3. Execute com **F10**.
+
+O Dev-C++ gera o `main.exe` na mesma pasta do `main.c`. Os arquivos `investidores.txt` e `cotacoes.txt` precisam estar nessa pasta, e o `extrato.txt` é criado pelo programa na primeira operação. Para ver os arquivos pelo Dev-C++, use File > Open e mude o filtro de tipo para All files.
+
+Testado no Dev-C++ 5.11 (TDM-GCC 4.9.2).
+
+### Terminal (GCC)
+
 ```
 gcc main.c -o exchange
 ./exchange
 ```
 
-No Windows, execute com `exchange.exe`. Os arquivos `.txt` precisam estar na mesma pasta de onde o programa é executado.
+No Windows, execute com `exchange.exe`.
 
 ## Arquivos
 
