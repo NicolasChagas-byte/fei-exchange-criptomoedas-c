@@ -53,11 +53,12 @@ int carregar_investidores(Investidor lista[]) // Lê o arquivo para o vetor e de
 void salvar_investidores(Investidor lista[], int total) // Reescreve o arquivo inteiro com o que está no vetor
 {
     FILE *f = fopen("investidores.txt", "w");
+    int i;
     if (f == NULL){
         printf("Erro: nao foi possivel abrir o investidores.txt\n");
         return;
     }
-    for (int i = 0; i < total; i++){
+    for (i = 0; i < total; i++){
         fprintf(f, "%s;%s;%s;%s;%.2f;%.8f;%.8f;%.8f\n",
                 lista[i].cpf, lista[i].nome, lista[i].email, lista[i].senha,
                 lista[i].reais, lista[i].bitcoin, lista[i].ethereum, lista[i].ripple);
@@ -78,8 +79,9 @@ int fazer_login(Investidor lista[], int total) // Pede CPF e senha (ate 3 tentat
     // o texto fica inteiro e o strcmp nao encontra ninguem, em vez de cortar o excesso e aceitar o login
     char cpf[50];
     char senha[50];
+    int tentativa, i;
 
-    for (int tentativa = 1; tentativa <= 3; tentativa++)
+    for (tentativa = 1; tentativa <= 3; tentativa++)
     {
         printf("CPF (somente numero): \n");
         scanf("%49s", cpf); // %49s le no maximo 49 caracteres, para nao estourar o vetor
@@ -90,7 +92,7 @@ int fazer_login(Investidor lista[], int total) // Pede CPF e senha (ate 3 tentat
         limpar_buffer();
 
         // Um for para percorrer todos os investidores, tentando achar o CPF e senha exata
-        for (int i = 0; i < total; i++)
+        for (i = 0; i < total; i++)
         {
             // O compare string (strcmp) devolve 0 quando os dois campos estao iguais
             if (strcmp(lista[i].cpf, cpf) == 0 && strcmp(lista[i].senha, senha) == 0)
